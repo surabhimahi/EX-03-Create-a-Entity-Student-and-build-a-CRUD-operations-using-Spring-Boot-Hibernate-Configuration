@@ -1,167 +1,263 @@
 # EXp_03_-Entity-Student-and-build-a-CRUD-operations-using-Spring-Boot-Hibernate-Configuration
+## NAME :CLARISSA K
+
+## REG NO:212224230047
+
+
 
 ## AIM:
 To develop a Spring Boot application that performs CRUD (Create, Read, Update, Delete) operations on a Student entity using Spring Data JPA (Hibernate).
 
 ## ALGORITHM:
-Create Spring Boot Project
+1) Create a Spring Boot project with Spring Web, Spring Data JPA, MySQL Driver, and Lombok.
+   
+2) Configure the MySQL database and Hibernate in application.properties.
 
-Add dependencies: Spring Web, Spring Data JPA, H2 Database or MySQL, Spring Boot DevTools
+3) Create the Student Entity with @Entity and @Id.
 
-Configure application.properties
+4) Create StudentRepository by extending JpaRepository<Student, Integer>.
 
-Define database connection
+5) Create StudentController and map it to /students.
 
-Enable Hibernate auto DDL
+6) Implement POST /students to add a student.
 
-Create Student Entity Class
+7) Implement GET /students to retrieve all students.
 
-Annotate with @Entity
+8) Implement GET /students/{name} to retrieve a student by name.
 
-Define fields with @Id, @GeneratedValue, etc.
+9) Implement PUT /students/{id} to update a student.
 
-Create StudentRepository
+10) Implement DELETE /students/{id} to delete a student.
 
-Extend JpaRepository<Student, Long> for CRUD methods
+11) Test all CRUD operations using Postman and verify the data in MySQL.
 
-Create StudentController
-
-Handle HTTP methods:
-
-POST /students → Add student
-
-GET /students → Get all students
-
-GET /students/{id} → Get student by ID
-
-PUT /students/{id} → Update student
-
-DELETE /students/{id} → Delete student
-
-##PROGRAM CODE
+## PROGRAM CODE
 
 ### pom.xml
-<dependencies>
-    <!-- Spring Boot Web -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-web</artifactId>
-    </dependency>
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>4.1.0</version>
+		<relativePath/> <!-- lookup parent from repository -->
+	</parent>
+	<groupId>com.example</groupId>
+	<artifactId>studentcrud</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<name/>
+	<description/>
+	<url/>
+	<licenses>
+		<license/>
+	</licenses>
+	<developers>
+		<developer/>
+	</developers>
+	<scm>
+		<connection/>
+		<developerConnection/>
+		<tag/>
+		<url/>
+	</scm>
+	<properties>
+		<java.version>25</java.version>
+	</properties>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-data-jpa-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
 
-    <!-- Spring Boot JPA -->
-    <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-data-jpa</artifactId>
-    </dependency>
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+		</plugins>
+	</build>
 
-    <!-- H2 Database (In-memory) -->
-    <dependency>
-        <groupId>com.h2database</groupId>
-        <artifactId>h2</artifactId>
-        <scope>runtime</scope>
-    </dependency>
-</dependencies>
- ### application.properties
+</project>
 
-spring.datasource.url=jdbc:h2:mem:testdb
-spring.datasource.driverClassName=org.h2.Driver
-spring.datasource.username=sa
-spring.datasource.password=
+```
+
+## application.properties
+```
+spring.application.name=student
+spring.datasource.url=jdbc:mysql://localhost:3306/student_db
+spring.datasource.username=root
+spring.datasource.password=PASSWORD
+
 spring.jpa.hibernate.ddl-auto=update
-spring.h2.console.enabled=true
-### Student.java
-package com.example.demo.model;
-import jakarta.persistence.*;
+spring.jpa.show-sql=true
+
+
+```
+## Student.java
+```
+package com.example.studentcrud.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import lombok.Getter;
+import lombok.Setter;
+
 @Entity
+@Getter
+@Setter
 public class Student {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private int id;
     private String name;
-    private String department;
+    private String dep;
     private int age;
-    // Getters and Setters
-    public Long getId() { return id; }
 
-    public void setId(Long id) { this.id = id; }
+    public Student(){
 
-    public String getName() { return name; }
-
-    public void setName(String name) { this.name = name; }
-
-    public String getDepartment() { return department; }
-
-    public void setDepartment(String department) { this.department = department; }
-
-    public int getAge() { return age; }
-
-    public void setAge(int age) { this.age = age; }
+    }
+    public Student(String name, String dep, int age){
+        this.name=name;
+        this.dep=dep;
+        this.age=age;
+    }
 }
-### StudentRepository.java
-package com.example.demo.repository;
 
-import com.example.demo.model.Student;
+
+```
+
+
+
+## StudentRepository.java
+```
+
+package com.example.studentcrud.repository;
+
+import com.example.studentcrud.entity.Student;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface StudentRepository extends JpaRepository<Student, Long> {
-}
-### StudentController.java
-package com.example.demo.controller;
+import java.util.Optional;
 
-import com.example.demo.model.Student;
-import com.example.demo.repository.StudentRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+public interface StudentRepository extends JpaRepository<Student,Integer> {
+    Optional<Student> findByName(String name);
+}
+
+```
+## StudentController.java
+```
+package com.example.studentcrud.controller;
+import com.example.studentcrud.entity.Student;
+import com.example.studentcrud.repository.StudentRepository;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/students")
 public class StudentController {
-
-    @Autowired
-    private StudentRepository studentRepository;
+    private final StudentRepository repository;
+    public StudentController(StudentRepository repository){
+        this.repository=repository;
+    }
 
     @PostMapping
-    public Student addStudent(@RequestBody Student student) {
-        return studentRepository.save(student);
+    public Student addstudent(@RequestBody Student student){
+        return repository.save(student);
     }
-
     @GetMapping
-    public List<Student> getAllStudents() {
-        return studentRepository.findAll();
+    public List<Student> getstudent(){
+        return repository.findAll();
     }
-
-    @GetMapping("/{id}")
-    public Optional<Student> getStudent(@PathVariable Long id) {
-        return studentRepository.findById(id);
+    @GetMapping("/{name}")
+    public Student getStudentByName(@PathVariable String name){
+        return repository.findByName(name).orElse(null);
     }
-
     @PutMapping("/{id}")
-    public Student updateStudent(@PathVariable Long id, @RequestBody Student studentDetails) {
-        Student student = studentRepository.findById(id).orElseThrow();
-        student.setName(studentDetails.getName());
-        student.setAge(studentDetails.getAge());
-        student.setDepartment(studentDetails.getDepartment());
-        return studentRepository.save(student);
+    public Student updateStudent(@PathVariable int id, @RequestBody Student student){
+        Student existingstudent = repository.findById(id).orElse(null);
+        if(existingstudent!=null){
+            existingstudent.setName(student.getName());
+            existingstudent.setDep(student.getDep());
+            existingstudent.setAge(student.getAge());
+            return repository.save(existingstudent);
+        }
+        return null;
     }
-
     @DeleteMapping("/{id}")
-    public String deleteStudent(@PathVariable Long id) {
-        studentRepository.deleteById(id);
-        return "Student with ID " + id + " deleted successfully!";
+    public String deleteStudent(@PathVariable int id){
+        repository.deleteById(id);
+        return "Student deleted Successfully";
     }
 }
-### DemoApplication.java
-package com.example.demo;
+```
+
+## StudentcrudApplication.java
+```
+
+
+package com.example.studentcrud;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class DemoApplication {
-    public static void main(String[] args) {
-        SpringApplication.run(DemoApplication.class, args);
-    }
+public class StudentcrudApplication {
+
+	public static void main(String[] args) {
+		SpringApplication.run(StudentcrudApplication.class, args);
+	}
+
 }
+
+```
+### OUTPUT:
+# POST:
+<img width="1440" height="900" alt="ex03(post)" src="https://github.com/user-attachments/assets/7ed74074-9e8c-46a9-8e76-e48eb494d8a3" />
+
+# GET:
+findAll:
+<img width="1440" height="900" alt="ex03(get)" src="https://github.com/user-attachments/assets/3c11920a-ef39-4a64-8141-54cc67335a5e" />
+
+findByName:
+<img width="1440" height="900" alt="ex03(getname)" src="https://github.com/user-attachments/assets/a829095c-f4b6-4d97-8c77-4b24991ceb7e" />
+
+# PUT:
+<img width="1440" height="900" alt="ex03(put)" src="https://github.com/user-attachments/assets/51496736-1907-49ac-866f-c727a81609af" />
+
+# DELETE:
+<img width="1440" height="900" alt="ex03(delete)" src="https://github.com/user-attachments/assets/4ff1bc46-f29e-4deb-8db0-8ae8cc1f659c" />
+
+# SQL:
+<img width="1440" height="900" alt="ex03(sql)" src="https://github.com/user-attachments/assets/8942ca7b-c88b-41f8-b5d8-ade1dd8c4c97" />
+
+Result:
+Thus, the Spring Boot application was successfully developed to perform CRUD (Create, Read, Update, Delete) operations on the Student entity using Spring Data JPA (Hibernate).
+
